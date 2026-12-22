@@ -1,5 +1,9 @@
-# Python dependencies used by the standalone testing utilities.
+
+# Python testing framework
+pytest>=9.0,<10
+
+# Dependencies used by standalone testing utilities
 requests>=2.32,<3
 
-# Install the application's runtime dependencies separately from:
-# source/PhishGuard/requirements.txt (once the complete application source is added).
+# Application runtime dependencies are installed separately:
+# source/PhishGuard/requirements.txt

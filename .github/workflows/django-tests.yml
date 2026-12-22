@@ -1,4 +1,5 @@
-name: Django Automated Tests
+
+name: PhishGuard CI Tests
 
 on:
   push:
@@ -13,67 +14,77 @@ on:
 
 jobs:
   test:
-    name: Django and Selenium Tests
+    name: Django, ML and Selenium Tests
     runs-on: ubuntu-latest
-    timeout-minutes: 20
-
-    services:
-      redis:
-        image: redis:7
-        ports:
-          - 6379:6379
-        options: >-
-          --health-cmd "redis-cli ping"
-          --health-interval 10s
-          --health-timeout 5s
-          --health-retries 5
+    timeout-minutes: 30
 
     env:
       SECRET_KEY: "ci-test-only-secret-key-not-for-production"
 
     steps:
+      # Checkout repository, including Git LFS model files
       - name: Checkout Repository
         uses: actions/checkout@v4
         with:
           lfs: true
 
+      # Python environment
       - name: Set up Python
         uses: actions/setup-python@v5
         with:
           python-version: "3.14"
 
-      - name: Install Python Dependencies
+      # Install application dependencies
+      - name: Install Application Dependencies
         run: |
           python -m pip install --upgrade pip
-          pip install -r requirements.txt
+          pip install -r source/PhishGuard/requirements.txt
 
+      # Install testing dependencies
+      - name: Install Testing Dependencies
+        run: pip install -r requirements-test.txt
+
+      # Django checks
       - name: Django System Check
+        working-directory: source/PhishGuard
         run: python manage.py check
 
-      - name: Run Accounts Tests
-        run: python manage.py test accounts -v 2
+      # Complete Django test suite
+      - name: Run Django Tests
+        working-directory: source/PhishGuard
+        run: python manage.py test -v 2
 
-      - name: Run Scanner Tests
-        run: python manage.py test scanner -v 2
+      # ML tests
+      - name: Run ML Tests
+        working-directory: source/PhishGuard
+        run: |
+          python -m pytest ml_engine/test_feature_extractor.py ml_engine/test_prediction_cases.py -v
 
+      # Node.js environment
       - name: Set up Node.js
         uses: actions/setup-node@v4
         with:
           node-version: "24"
           cache: "npm"
-          cache-dependency-path: tests/automation/selenium/package-lock.json
+          cache-dependency-path: testing/automation/selenium/package-lock.json
 
+      # Chrome browser
       - name: Set up Chrome
         uses: browser-actions/setup-chrome@v1
 
+      # Selenium dependencies
       - name: Install Selenium Dependencies
-        working-directory: tests/automation/selenium
+        working-directory: testing/automation/selenium
         run: npm ci
 
+      # Prepare database for browser testing
       - name: Prepare Django Database
+        working-directory: source/PhishGuard
         run: python manage.py migrate --noinput
 
+      # Start Django server
       - name: Start Django Server
+        working-directory: source/PhishGuard
         run: |
           nohup python manage.py runserver 127.0.0.1:8000 > /tmp/phishguard-django.log 2>&1 &
           for attempt in {1..30}; do
@@ -87,21 +98,23 @@ jobs:
           cat /tmp/phishguard-django.log
           exit 1
 
+      # Selenium browser tests
       - name: Run Selenium Browser Tests
-        working-directory: tests/automation/selenium
+        working-directory: testing/automation/selenium
         env:
           BASE_URL: "http://127.0.0.1:8000"
           TEST_PASSWORD: "CI-only-Test-Password-123!"
           HEADLESS: "true"
         run: npm test
 
+      # Save browser testing evidence
       - name: Upload Selenium Evidence
         if: always()
         uses: actions/upload-artifact@v4
         with:
           name: selenium-test-evidence
           path: |
-            tests/automation/selenium/logs/
-            tests/automation/selenium/screenshots/
+            testing/automation/selenium/logs/
+            testing/automation/selenium/screenshots/
           if-no-files-found: warn
           retention-days: 14

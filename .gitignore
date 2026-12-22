@@ -1,3 +1,4 @@
+
 # Python virtual environments
 venv/
 .venv/
@@ -5,9 +6,12 @@ venv/
 # Python cache
 __pycache__/
 *.py[cod]
+.pytest_cache/
 
 # Environment variables
 .env
+.env.*
+!**/.env.example
 
 # Jupyter Notebook
 .ipynb_checkpoints/
@@ -18,9 +22,7 @@ desktop.ini
 # Django database
 db.sqlite3
 
-# Dataset files
-datasets/raw/*.csv
-datasets/processed/
+# VS Code
 .vscode/
 
 # Node.js dependencies
@@ -29,5 +31,7 @@ node_modules/
 # Test coverage data
 .coverage
 htmlcov/
-node_modules/   
-.coverage
+
+# Generated Selenium evidence
+testing/automation/selenium/logs/
+testing/automation/selenium/screenshots/
