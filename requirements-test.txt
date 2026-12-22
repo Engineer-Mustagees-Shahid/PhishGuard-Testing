@@ -1,7 +1,5 @@
-# Test-only Python dependencies for PhishGuard.
-# Install application/runtime dependencies from source/PhishGuard/requirements.txt
-# after the application source folder is added to this repository.
--r source/PhishGuard/requirements.txt
-
-pytest>=8,<10
+# Python dependencies used by the standalone testing utilities.
 requests>=2.32,<3
+
+# Install the application's runtime dependencies separately from:
+# source/PhishGuard/requirements.txt (once the complete application source is added).
