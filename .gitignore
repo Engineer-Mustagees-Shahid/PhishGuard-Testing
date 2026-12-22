@@ -1,0 +1,33 @@
+# Python virtual environments
+venv/
+.venv/
+
+# Python cache
+__pycache__/
+*.py[cod]
+
+# Environment variables
+.env
+
+# Jupyter Notebook
+.ipynb_checkpoints/
+
+# Windows
+desktop.ini
+
+# Django database
+db.sqlite3
+
+# Dataset files
+datasets/raw/*.csv
+datasets/processed/
+.vscode/
+
+# Node.js dependencies
+node_modules/
+
+# Test coverage data
+.coverage
+htmlcov/
+node_modules/   
+.coverage
